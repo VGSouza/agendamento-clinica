@@ -1,0 +1,73 @@
+<section class="pagina">
+  <div class="filtros">
+    <label>
+      Agenda
+      <select name="agenda" [(ngModel)]="agendaSelecionada">
+        <option [ngValue]="null">Todas as Agendas</option>
+        @for (agenda of agendas(); track agenda.id) {
+          <option [ngValue]="agenda.id">{{ agenda.nome }} - {{ agenda.medico }}</option>
+        }
+      </select>
+    </label>
+    <button
+      type="button"
+      class="botao-primario"
+      (click)="buscar()"
+      [disabled]="carregando()">
+      {{ carregando() ? 'Buscando...' : 'Buscar' }}
+    </button>
+  </div>
+
+  @if (erro(); as mensagem) {
+    <p class="aviso aviso-erro">{{ mensagem }}</p>
+  }
+
+  <div class="painel">
+    @if (resultado(); as r) {
+      @if (r.itens.length === 0) {
+        <p class="painel-vazio">Nenhum agendamento encontrado a partir de hoje.</p>
+      } @else {
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>ID Agendamento</th>
+              <th>Nome da Agenda</th>
+              <th>Data do Agendamento</th>
+              <th>Horário do Agendamento</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of r.itens; track item.id) {
+              <tr>
+                <td>{{ item.id }}</td>
+                <td>{{ item.agendaNome }}</td>
+                <td>{{ item.data | dataBrasileira }}</td>
+                <td>{{ item.horario }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <footer class="paginacao">
+          <span class="paginacao-total">{{ r.total }} agendamento(s)</span>
+          <div class="paginacao-controles">
+            <button
+              type="button"
+              (click)="paginaAnterior()"
+              [disabled]="r.pagina <= 1 || carregando()">
+              &lt;
+            </button>
+            <span>{{ r.pagina }} / {{ r.totalPaginas }}</span>
+            <button
+              type="button"
+              (click)="proximaPagina()"
+              [disabled]="r.pagina >= r.totalPaginas || carregando()">
+              &gt;
+            </button>
+          </div>
+        </footer>
+      }
+    } @else {
+      <p class="painel-vazio">Carregando agendamentos...</p>
+    }
+  </div>
+</section>

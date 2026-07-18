@@ -1,0 +1,13 @@
+<header class="topo">
+  <span class="marca">Clínica Jade - Agendamentos</span>
+  <nav>
+    <a routerLink="/agendamento" routerLinkActive="ativo">Agendamento</a>
+    <a routerLink="/horarios-agendados" routerLinkActive="ativo">Horários Agendados</a>
+  </nav>
+  <span class="atendente" title="Cada aba do navegador é uma sessão de atendimento independente">
+    Sessão {{ numeroSessao }}
+  </span>
+</header>
+<main>
+  <router-outlet />
+</main>

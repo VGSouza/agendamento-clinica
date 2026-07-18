@@ -1,0 +1,103 @@
+<section class="pagina">
+  <div class="filtros">
+    <label>
+      Agenda
+      <select name="agenda" [(ngModel)]="agendaSelecionada">
+        <option [ngValue]="null">Selecione uma Agenda</option>
+        @for (agenda of agendas(); track agenda.id) {
+          <option [ngValue]="agenda.id">{{ agenda.nome }} - {{ agenda.medico }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Dia
+      <input type="date" name="data" [(ngModel)]="dataSelecionada" [min]="hoje" />
+    </label>
+    <button
+      type="button"
+      class="botao-primario"
+      (click)="buscar()"
+      [disabled]="carregando()">
+      {{ carregando() ? 'Buscando...' : 'Buscar' }}
+    </button>
+  </div>
+
+  @if (aviso(); as avisoAtual) {
+    <p
+      class="aviso"
+      [class.aviso-sucesso]="avisoAtual.tipo === 'sucesso'"
+      [class.aviso-erro]="avisoAtual.tipo === 'erro'">
+      {{ avisoAtual.texto }}
+    </p>
+  }
+
+  <div class="conteudo">
+    <div class="painel painel-grade">
+      @if (grade(); as g) {
+        <header class="painel-cabecalho">
+          <h2>{{ g.agendaNome }}</h2>
+          <span>{{ g.data | dataBrasileira }}</span>
+        </header>
+        <ul class="legenda">
+          <li class="legenda-livre">Livre</li>
+          <li class="legenda-meu">Selecionado por mim</li>
+          <li class="legenda-trancado">Trancado</li>
+          <li class="legenda-agendado">Agendado</li>
+        </ul>
+        <div class="grade">
+          @for (slot of g.horarios; track slot.horario) {
+            <button
+              type="button"
+              class="slot"
+              [class.slot-livre]="slot.status === 'LIVRE'"
+              [class.slot-meu]="ehMeu(slot)"
+              [class.slot-trancado]="slot.status === 'TRANCADO' && !ehMeu(slot)"
+              [class.slot-agendado]="slot.status === 'AGENDADO'"
+              [disabled]="slot.status === 'AGENDADO' || (slot.status === 'TRANCADO' && !ehMeu(slot))"
+              (click)="aoClicarSlot(slot)">
+              <span class="slot-horario">{{ slot.horario }}</span>
+              <span class="slot-rotulo">{{ rotuloSlot(slot) }}</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="painel-vazio">
+          Selecione uma agenda e um dia e clique em Buscar para carregar a grade de horários.
+        </p>
+      }
+    </div>
+
+    <aside class="painel painel-selecionados">
+      <h2>Horários Selecionados</h2>
+      @if (selecionados().length === 0) {
+        <p class="painel-vazio">Nenhum horário selecionado.</p>
+      } @else {
+        <ul class="lista-selecionados">
+          @for (item of selecionados(); track item.id) {
+            <li>
+              <div class="selecao-detalhes">
+                <strong>{{ item.agendaNome }}</strong>
+                <span>{{ item.data | dataBrasileira }} às {{ item.horario }}</span>
+                <small>tranca expira em {{ tempoRestante(item.expiraEm) }}</small>
+              </div>
+              <button
+                type="button"
+                class="botao-remover"
+                title="Liberar horário"
+                (click)="removerSelecao(item)">
+                ✕
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <button
+        type="button"
+        class="botao-primario botao-agendar"
+        [disabled]="selecionados().length === 0 || confirmando()"
+        (click)="confirmarAgendamentos()">
+        {{ confirmando() ? 'Agendando...' : 'Agendar' }}
+      </button>
+    </aside>
+  </div>
+</section>
